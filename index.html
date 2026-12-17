@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Rakitan PC — Simulasi Harga & Spesifikasi</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                        },
+                        colors: {
+                            slate: {
+                                850: '#151e2e',
+                                950: '#0a0f1c',
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0f1c;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .select-custom {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat;
+            background-size: 1.25em 1.25em;
+            appearance: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white leading-none">RakitPC<span class="text-cyan-400">.id</span></h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Kalkulator & Simulasi Harga</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-reset-top" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Reset</span>
+                </button>
+                <div class="text-right hidden sm:block">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Estimasi Total</div>
+                    <div id="header-total" class="text-sm font-bold text-cyan-400">Rp 0</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Hero & Preset Section -->
+        <section class="mb-6 sm:mb-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        Kalkulator <span class="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">Rakitan PC</span>
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1 max-w-2xl">
+                        Pilih komponen sesuai budget Anda. Sistem otomatis menghitung total harga, mengecek kecocokan socket & daya PSU, serta menentukan kelas performa rakitan.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Preset Buttons -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 shrink-0">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+                    Preset Cepat:
+                </span>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full">
+                    <button data-preset="ddr3_office" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 hover:border-cyan-500/50 transition flex items-center justify-center sm:justify-start gap-2">
+                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        DDR3 Office/Sekolah
+                    </button>
+                    <button data-preset="ddr3_gaming" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 hover:border-cyan-500/50 transition flex items-center justify-center sm:justify-start gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        DDR3 Gaming Murah
+                    </button>
+                    <button data-preset="ddr4_mid" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 hover:border-cyan-500/50 transition flex items-center justify-center sm:justify-start gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                        DDR4 Gaming Mid
+                    </button>
+                    <button data-preset="ddr5_creator" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 hover:border-cyan-500/50 transition flex items-center justify-center sm:justify-start gap-2">
+                        <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                        DDR5 Gaming & Creator
+                    </button>
+                    <button data-preset="ddr5_enthusiast" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 hover:border-cyan-500/50 transition flex items-center justify-center sm:justify-start gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        DDR5 Enthusiast
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Price Control Bar -->
+            <div class="mt-3.5 glass-card rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                <div class="flex items-center gap-2 text-slate-300">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                    <span>Harga tiap komponen dapat diketik manual sesuai harga toko/klien &amp; otomatis tersimpan.</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btn-reset-prices" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Reset Harga Default
+                    </button>
+                    <button id="btn-clear-prices" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-800 hover:bg-rose-950/70 text-rose-300 border border-slate-700 hover:border-rose-500/40 transition flex items-center gap-1.5">
+                        <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                        Kosongkan Harga
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Component Selectors -->
+            <div class="lg:col-span-7 xl:col-span-8 space-y-3.5" id="components-list">
+                <!-- Dynamically generated by JS -->
+            </div>
+
+            <!-- Right Column: Sticky Summary Panel -->
+            <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 space-y-4">
+                
+                <!-- Build Class & Total Card -->
+                <div class="glass-card rounded-2xl p-5 shadow-xl">
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Tipe / Kelas Rakitan</span>
+                                <span id="ddr-gen-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-slate-800 text-slate-400 border border-slate-700">
+                                    Gen: -
+                                </span>
+                            </div>
+                            <div id="build-tier-badge" class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                                Belum Lengkap
+                            </div>
+                        </div>
+                        <div id="build-score-box" class="text-right">
+                            <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Skor Performa</span>
+                            <div id="build-score" class="text-xl font-extrabold text-white mt-0.5">0<span class="text-xs font-normal text-slate-400">/100</span></div>
+                        </div>
+                    </div>
+
+                    <p id="build-tier-desc" class="text-xs text-slate-300 leading-relaxed bg-slate-900/60 border border-slate-800 rounded-xl p-3 mb-5">
+                        Silakan pilih komponen PC di sebelah kiri atau gunakan tombol Preset Cepat di atas untuk melihat estimasi performa dan total harga.
+                    </p>
+
+                    <!-- Total Price -->
+                    <div class="pt-4 border-t border-slate-800/80 mb-5">
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-xs font-medium text-slate-400">Total Estimasi Harga</span>
+                            <span id="custom-price-indicator" class="text-[11px] text-cyan-400 font-medium">*harga dapat diedit manual</span>
+                        </div>
+                        <div id="total-price" class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent mt-1">
+                            Rp 0
+                        </div>
+                    </div>
+
+                    <!-- Power Consumption Bar -->
+                    <div class="bg-slate-900/70 rounded-xl p-3.5 border border-slate-800 mb-4">
+                        <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+                                Estimasi Daya
+                            </span>
+                            <span class="font-bold text-white">
+                                <span id="watt-used">0W</span> <span class="text-slate-500 font-normal">/</span> <span id="watt-psu" class="text-cyan-400">0W PSU</span>
+                            </span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="watt-bar" class="h-full bg-cyan-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <p id="watt-note" class="text-[11px] text-slate-400 mt-2">
+                            Pilih PSU untuk membandingkan kecukupan daya.
+                        </p>
+                    </div>
+
+                    <!-- Compatibility Alerts -->
+                    <div id="compatibility-box" class="space-y-2 mb-5">
+                        <!-- Injected by JS -->
+                    </div>
+
+                    <!-- Selected Summary List -->
+                    <div class="mb-5">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center justify-between">
+                            <span>Ringkasan Komponen</span>
+                            <span id="selected-count" class="text-cyan-400">0/10</span>
+                        </h3>
+                        <ul id="summary-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs">
+                            <li class="text-slate-500 italic py-2 text-center">Belum ada komponen dipilih</li>
+                        </ul>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btn-copy" type="button" class="col-span-2 sm:col-span-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-xs shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            Salin Rakitan
+                        </button>
+                        <button id="btn-reset" type="button" class="col-span-2 sm:col-span-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition flex items-center justify-center gap-2">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Reset Semua
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tips Box -->
+                <div class="glass-card rounded-2xl p-4 text-xs text-slate-400 flex items-start gap-3">
+                    <i data-lucide="info" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+                    <p class="leading-relaxed">
+                        <strong class="text-slate-200">Tips VS Code:</strong> Simpan file sebagai <code class="text-cyan-300">kalkulator_pc.html</code> lalu klik kanan <em>Open with Live Server</em> atau buka langsung di browser. Sisakan headroom PSU minimal 20-30% di atas estimasi daya sistem.
+                    </p>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-cyan-500/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400"></i>
+            <span id="toast-msg">Berhasil disalin!</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. DATA KOMPONEN PC (DDR3, DDR4, DDR5 - Harga IDR)
+        // ============================================================
+        const COMPONENTS = [
+            {
+                id: 'cpu',
+                name: 'Processor (CPU)',
+                icon: 'cpu',
+                options: [
+                    { id: 'cpu_none', name: '-- Pilih Processor --', price: 0, watt: 0, socket: null, ddr: null, score: 0 },
+                    // Generasi DDR3 (LGA 1150 & AM3+)
+                    { id: 'cpu_i3_4130', name: 'Intel Core i3-4130 (2C/4T, 3.4GHz) — LGA 1150 (DDR3)', price: 145000, watt: 54, socket: 'LGA1150', ddr: 'DDR3', score: 5, hasIGPU: true },
+                    { id: 'cpu_i5_4590', name: 'Intel Core i5-4590 (4C/4T, 3.7GHz) — LGA 1150 (DDR3)', price: 295000, watt: 84, socket: 'LGA1150', ddr: 'DDR3', score: 8, hasIGPU: true },
+                    { id: 'cpu_i7_4790', name: 'Intel Core i7-4790 (4C/8T, 4.0GHz) — LGA 1150 (DDR3)', price: 680000, watt: 84, socket: 'LGA1150', ddr: 'DDR3', score: 11, hasIGPU: true },
+                    { id: 'cpu_fx_8350', name: 'AMD FX-8350 (8C/8T, 4.2GHz) — AM3+ (DDR3)', price: 520000, watt: 125, socket: 'AM3+', ddr: 'DDR3', score: 9, hasIGPU: false },
+                    // Generasi DDR4 (LGA 1200, LGA 1700 & AM4)
+                    { id: 'cpu_i3_10100f', name: 'Intel Core i3-10100F (4C/8T) — LGA 1200 (DDR4)', price: 850000, watt: 65, socket: 'LGA1200', ddr: 'DDR4', score: 12, hasIGPU: false },
+                    { id: 'cpu_i3_12100f', name: 'Intel Core i3-12100F (4C/8T) — LGA 1700 (DDR4)', price: 1250000, watt: 58, socket: 'LGA1700', ddr: 'DDR4', score: 16, hasIGPU: false },
+                    { id: 'cpu_i5_12400f', name: 'Intel Core i5-12400F (6C/12T) — LGA 1700 (DDR4)', price: 1850000, watt: 65, socket: 'LGA1700', ddr: 'DDR4', score: 21, hasIGPU: false },
+                    { id: 'cpu_i5_14600k', name: 'Intel Core i5-14600K (14C/20T) — LGA 1700 (DDR4)', price: 4350000, watt: 125, socket: 'LGA1700', ddr: 'DDR4', score: 31, hasIGPU: true },
+                    { id: 'cpu_r5_5600g', name: 'AMD Ryzen 5 5600G (6C/12T, Radeon iGPU) — AM4 (DDR4)', price: 1750000, watt: 65, socket: 'AM4', ddr: 'DDR4', score: 18, hasIGPU: true },
+                    { id: 'cpu_r5_5600', name: 'AMD Ryzen 5 5600 (6C/12T) — AM4 (DDR4)', price: 1650000, watt: 65, socket: 'AM4', ddr: 'DDR4', score: 20, hasIGPU: false },
+                    { id: 'cpu_r7_5700x3d', name: 'AMD Ryzen 7 5700X3D (8C/16T, 3D V-Cache) — AM4 (DDR4)', price: 3450000, watt: 105, socket: 'AM4', ddr: 'DDR4', score: 30, hasIGPU: false },
+                    // Generasi DDR5 (LGA 1700 DDR5, LGA 1851 & AM5)
+                    { id: 'cpu_i7_14700kf', name: 'Intel Core i7-14700KF (20C/28T) — LGA 1700 (DDR5)', price: 5650000, watt: 125, socket: 'LGA1700', ddr: 'DDR5', score: 36, hasIGPU: false },
+                    { id: 'cpu_u5_245k', name: 'Intel Core Ultra 5 245K (14C/14T) — LGA 1851 (DDR5)', price: 4850000, watt: 125, socket: 'LGA1851', ddr: 'DDR5', score: 33, hasIGPU: true },
+                    { id: 'cpu_u7_265k', name: 'Intel Core Ultra 7 265K (20C/20T) — LGA 1851 (DDR5)', price: 6450000, watt: 125, socket: 'LGA1851', ddr: 'DDR5', score: 39, hasIGPU: true },
+                    { id: 'cpu_r5_7500f', name: 'AMD Ryzen 5 7500F (6C/12T) — AM5 (DDR5)', price: 2650000, watt: 65, socket: 'AM5', ddr: 'DDR5', score: 26, hasIGPU: false },
+                    { id: 'cpu_r7_7800x3d', name: 'AMD Ryzen 7 7800X3D (8C/16T) — AM5 (DDR5)', price: 6650000, watt: 120, socket: 'AM5', ddr: 'DDR5', score: 40, hasIGPU: true },
+                    { id: 'cpu_r9_9900x', name: 'AMD Ryzen 9 9900X (12C/24T) — AM5 (DDR5)', price: 7350000, watt: 120, socket: 'AM5', ddr: 'DDR5', score: 43, hasIGPU: true },
+                    { id: 'cpu_custom', name: 'Custom / Isi Sendiri (CPU)', price: 0, watt: 65, socket: null, ddr: null, score: 15, hasIGPU: true, isCustomOption: true }
+                ]
+            },
+            {
+                id: 'mobo',
+                name: 'Motherboard',
+                icon: 'circuit-board',
+                options: [
+                    { id: 'mobo_none', name: '-- Pilih Motherboard --', price: 0, watt: 0, socket: null, ddr: null, score: 0 },
+                    // DDR3 Motherboards
+                    { id: 'mobo_h81_matx', name: 'H81 mATX DDR3 — Soket LGA 1150', price: 420000, watt: 25, socket: 'LGA1150', ddr: 'DDR3', score: 2 },
+                    { id: 'mobo_b85_matx', name: 'B85 mATX DDR3 (USB 3.0 / SATA3) — Soket LGA 1150', price: 580000, watt: 30, socket: 'LGA1150', ddr: 'DDR3', score: 3 },
+                    { id: 'mobo_970_atx', name: '970 ATX DDR3 — Soket AM3+', price: 790000, watt: 40, socket: 'AM3+', ddr: 'DDR3', score: 4 },
+                    // DDR4 Motherboards
+                    { id: 'mobo_h510_d4', name: 'H510M DDR4 — Soket LGA 1200', price: 950000, watt: 30, socket: 'LGA1200', ddr: 'DDR4', score: 3 },
+                    { id: 'mobo_h610_d4', name: 'H610M DDR4 — Soket LGA 1700', price: 1180000, watt: 35, socket: 'LGA1700', ddr: 'DDR4', score: 4 },
+                    { id: 'mobo_b760_d4', name: 'B760M DDR4 — Soket LGA 1700', price: 2150000, watt: 45, socket: 'LGA1700', ddr: 'DDR4', score: 7 },
+                    { id: 'mobo_b450_d4', name: 'B450M DDR4 — Soket AM4', price: 980000, watt: 35, socket: 'AM4', ddr: 'DDR4', score: 4 },
+                    { id: 'mobo_b550_d4', name: 'B550M DDR4 PCIe 4.0 — Soket AM4', price: 1750000, watt: 40, socket: 'AM4', ddr: 'DDR4', score: 6 },
+                    // DDR5 Motherboards
+                    { id: 'mobo_z790_d5', name: 'Z790 DDR5 — Soket LGA 1700', price: 3650000, watt: 50, socket: 'LGA1700', ddr: 'DDR5', score: 9 },
+                    { id: 'mobo_b860_d5', name: 'B860 DDR5 — Soket LGA 1851', price: 2850000, watt: 45, socket: 'LGA1851', ddr: 'DDR5', score: 8 },
+                    { id: 'mobo_b650_d5', name: 'B650M DDR5 — Soket AM5', price: 2550000, watt: 45, socket: 'AM5', ddr: 'DDR5', score: 8 },
+                    { id: 'mobo_x670_d5', name: 'X670 DDR5 — Soket AM5', price: 4650000, watt: 55, socket: 'AM5', ddr: 'DDR5', score: 10 },
+                    { id: 'mobo_custom', name: 'Custom / Isi Sendiri (Motherboard)', price: 0, watt: 35, socket: null, ddr: null, score: 5, isCustomOption: true }
+                ]
+            },
+            {
+                id: 'gpu',
+                name: 'Kartu Grafis (GPU / VGA)',
+                icon: 'monitor',
+                options: [
+                    { id: 'gpu_none', name: '-- Tanpa GPU Dedicated (Pakai iGPU) --', price: 0, watt: 0, score: 0 },
+                    // Entry / Legacy / Light
+                    { id: 'gpu_gt730', name: 'NVIDIA GeForce GT 730 2GB/4GB DDR3 (Entry/Display)', price: 380000, watt: 38, score: 4 },
+                    { id: 'gpu_gt1030', name: 'NVIDIA GeForce GT 1030 2GB GDDR5 (Light/HTPC)', price: 950000, watt: 30, score: 7 },
+                    { id: 'gpu_gtx750ti', name: 'NVIDIA GeForce GTX 750 Ti 2GB/4GB GDDR5 (Budget Legacy)', price: 650000, watt: 60, score: 9 },
+                    { id: 'gpu_gtx1650', name: 'NVIDIA GeForce GTX 1650 4GB GDDR6 (Entry Gaming)', price: 1950000, watt: 75, score: 14 },
+                    // Mid-range
+                    { id: 'gpu_rx6600', name: 'AMD Radeon RX 6600 8GB GDDR6 (1080p Gaming)', price: 3250000, watt: 132, score: 20 },
+                    { id: 'gpu_rtx3060', name: 'NVIDIA GeForce RTX 3060 12GB GDDR6 (Gaming & VRAM)', price: 4250000, watt: 170, score: 23 },
+                    { id: 'gpu_rtx4060', name: 'NVIDIA GeForce RTX 4060 8GB GDDR6 (DLSS 3)', price: 4850000, watt: 115, score: 27 },
+                    // High-end / Enthusiast
+                    { id: 'gpu_rtx4070s', name: 'NVIDIA GeForce RTX 4070 Super 12GB', price: 9650000, watt: 220, score: 38 },
+                    { id: 'gpu_rx7800xt', name: 'AMD Radeon RX 7800 XT 16GB GDDR6', price: 8250000, watt: 263, score: 36 },
+                    { id: 'gpu_rtx4080s', name: 'NVIDIA GeForce RTX 4080 Super 16GB', price: 16900000, watt: 320, score: 46 },
+                    { id: 'gpu_custom', name: 'Custom / Isi Sendiri (GPU / VGA)', price: 0, watt: 120, score: 18, isCustomOption: true }
+                ]
+            },
+            {
+                id: 'ram',
+                name: 'Memori (RAM)',
+                icon: 'memory-stick',
+                options: [
+                    { id: 'ram_none', name: '-- Pilih Kapasitas & Generasi RAM --', price: 0, watt: 0, ddr: null, score: 0 },
+                    // DDR3 Options
+                    { id: 'ram_ddr3_8gb', name: '8GB DDR3 (2x4GB 1600MHz)', price: 135000, watt: 5, ddr: 'DDR3', score: 4 },
+                    { id: 'ram_ddr3_16gb', name: '16GB DDR3 (2x8GB 1600MHz)', price: 275000, watt: 8, ddr: 'DDR3', score: 8 },
+                    // DDR4 Options
+                    { id: 'ram_ddr4_16gb', name: '16GB DDR4 (2x8GB 3200MHz)', price: 540000, watt: 6, ddr: 'DDR4', score: 12 },
+                    { id: 'ram_ddr4_32gb', name: '32GB DDR4 (2x16GB 3200MHz)', price: 1050000, watt: 10, ddr: 'DDR4', score: 18 },
+                    { id: 'ram_ddr4_64gb', name: '64GB DDR4 (2x32GB 3600MHz)', price: 2150000, watt: 14, ddr: 'DDR4', score: 22 },
+                    // DDR5 Options
+                    { id: 'ram_ddr5_16gb', name: '16GB DDR5 (1x16GB 5200MHz)', price: 850000, watt: 7, ddr: 'DDR5', score: 14 },
+                    { id: 'ram_ddr5_32gb', name: '32GB DDR5 (2x16GB 6000MHz CL30)', price: 1750000, watt: 10, ddr: 'DDR5', score: 22 },
+                    { id: 'ram_ddr5_64gb', name: '64GB DDR5 (2x32GB 6000MHz)', price: 3350000, watt: 14, ddr: 'DDR5', score: 26 },
+                    { id: 'ram_custom', name: 'Custom / Isi Sendiri (RAM)', price: 0, watt: 8, ddr: null, score: 10, isCustomOption: true }
+                ]
+            },
+            {
+                id: 'storage',
+                name: 'Penyimpanan (Storage)',
+                icon: 'hard-drive',
+                options: [
+                    { id: 'st_none', name: '-- Pilih Storage --', price: 0, watt: 0, score: 0 },
+                    { id: 'st_sata_256', name: '256GB SATA SSD 2.5" (Budget / DDR3 Upgrade)', price: 265000, watt: 3, score: 6 },
+                    { id: 'st_sata_512', name: '512GB SATA SSD 2.5"', price: 465000, watt: 4, score: 9 },
+                    { id: 'st_nvme3_500', name: '500GB NVMe PCIe Gen3 x4 M.2', price: 540000, watt: 4, score: 11 },
+                    { id: 'st_nvme4_1tb', name: '1TB NVMe PCIe Gen4 x4 M.2 (7000MB/s)', price: 1050000, watt: 5, score: 17 },
+                    { id: 'st_nvme4_2tb', name: '2TB NVMe PCIe Gen4 x4 M.2', price: 1950000, watt: 6, score: 22 },
+                    { id: 'st_nvme4_4tb', name: '4TB NVMe PCIe Gen4 x4 M.2', price: 3850000, watt: 8, score: 26 },
+                    { id: 'st_custom', name: 'Custom / Isi Sendiri (Storage)', price: 0, watt: 4, score: 10, isCustomOption: true }
+                ]
+            },
+            {
+                id: 'psu',
+                name: 'Power Supply (PSU)',
+                icon: 'plug',
+                options: [
+                    { id: 'psu_none', name: '-- Pilih PSU --', price: 0, watt: 0, psuCap: 0, score: 0 },
+                    { id: 'psu_400w', name: '400W Standard PSU (Office / DDR3 Entry)', price: 245000, watt: 0, psuCap: 400, score: 4 },
+                    { id: 'psu_550w', name: '550W 80+ Bronze', price: 680000, watt: 0, psuCap: 550, score: 9 },
+                    { id: 'psu_650w', name: '650W 80+ Bronze / Gold', price: 980000, watt: 0, psuCap: 650, score: 13 },
+                    { id: 'psu_750w', name: '750W 80+ Gold Modular', price: 1550000, watt: 0, psuCap: 750, score: 17 },
+                    { id: 'psu_850w', name: '850W 80+ Gold ATX 3.0 / PCIe 5.0', price: 1950000, watt: 0, psuCap: 850, score: 21 },
+                    { id: 'psu_1000w', name: '1000W 80+ Platinum ATX 3.0', price: 2850000, watt: 0, psuCap: 1000, score: 25 },
+                    { id: 'psu_custom', name: 'Custom / Isi Sendiri (PSU)', price: 0, watt: 0, psuCap: 600, score: 10, isCustomOption: true }
+                ]
+            },
+            {
+                id: 'case',
+                name: 'Casing PC',
+                icon: 'box',
+                options: [
+                    { id: 'case_none', name: '-- Pilih Casing --', price: 0, watt: 0, score: 0 },
+                    { id: 'case_matx_basic', name: 'Standard mATX Office Case', price: 235000, watt: 2, score: 4 },
+                    { id: 'case_matx_mesh', name: 'Compact mATX Airflow Mesh (3x Fan)', price: 485000, watt: 5, score: 8 },
+                    { id: 'case_atx_airflow', name: 'Mid-Tower ATX Mesh Airflow (4x ARGB Fan)', price: 780000, watt: 8, score: 12 },
+                    { id: 'case_atx_premium', name: 'Panoramic Tempered Glass / High-Airflow Case', price: 1450000, watt: 10, score: 16 },
+                    { id: 'case_custom', name: 'Custom / Isi Sendiri (Casing)', price: 0, watt: 4, score: 6, isCustomOption: true }
+                ]
+            },
+            {
+                id: 'cooler',
+                name: 'Pendingin CPU (Cooler)',
+                icon: 'wind',
+                options: [
+                    { id: 'cool_none', name: '-- Tanpa Cooler Tambahan --', price: 0, watt: 0, score: 0 },
+                    { id: 'cool_stock', name: 'Stock Cooler / Bawaan Prosesor', price: 0, watt: 2, score: 3 },
+                    { id: 'cool_tower_s', name: 'Single Tower Air Cooler (120mm)', price: 245000, watt: 4, score: 8 },
+                    { id: 'cool_tower_d', name: 'Dual Tower Air Cooler (2x 120mm)', price: 560000, watt: 6, score: 13 },
+                    { id: 'cool_aio_240', name: 'Liquid Cooler AIO 240mm', price: 980000, watt: 8, score: 15 },
+                    { id: 'cool_aio_360', name: 'Liquid Cooler AIO 360mm ARGB', price: 1650000, watt: 12, score: 19 },
+                    { id: 'cool_custom', name: 'Custom / Isi Sendiri (Cooler)', price: 0, watt: 4, score: 7, isCustomOption: true }
+                ]
+            },
+            {
+                id: 'monitor',
+                name: 'Monitor (Opsional)',
+                icon: 'tv',
+                options: [
+                    { id: 'mon_none', name: '-- Tanpa Monitor --', price: 0, watt: 0, score: 0 },
+                    { id: 'mon_19_hd', name: '19" HD+ 60Hz Office Monitor', price: 790000, watt: 18, score: 3 },
+                    { id: 'mon_24_fhd100', name: '24" FHD IPS 100Hz', price: 1350000, watt: 24, score: 7 },
+                    { id: 'mon_24_fhd180', name: '24" FHD IPS 180Hz Gaming', price: 1850000, watt: 28, score: 10 },
+                    { id: 'mon_27_qhd180', name: '27" QHD (1440p) IPS 180Hz', price: 3450000, watt: 38, score: 15 },
+                    { id: 'mon_custom', name: 'Custom / Isi Sendiri (Monitor)', price: 0, watt: 25, score: 8, isCustomOption: true }
+                ]
+            }
+        ];
+
+        // ============================================================
+        // 2. PRESET RAKITAN (DDR3, DDR4, DDR5)
+        // ============================================================
+        const PRESETS = {
+            ddr3_office: {
+                cpu: 'cpu_i3_4130',
+                mobo: 'mobo_h81_matx',
+                gpu: 'gpu_none',
+                ram: 'ram_ddr3_8gb',
+                storage: 'st_sata_256',
+                psu: 'psu_400w',
+                case: 'case_matx_basic',
+                cooler: 'cool_stock',
+                monitor: 'mon_19_hd'
+            },
+            ddr3_gaming: {
+                cpu: 'cpu_i5_4590',
+                mobo: 'mobo_b85_matx',
+                gpu: 'gpu_gtx750ti',
+                ram: 'ram_ddr3_16gb',
+                storage: 'st_sata_512',
+                psu: 'psu_400w',
+                case: 'case_matx_mesh',
+                cooler: 'cool_stock',
+                monitor: 'mon_none'
+            },
+            ddr4_mid: {
+                cpu: 'cpu_r5_5600',
+                mobo: 'mobo_b550_d4',
+                gpu: 'gpu_rx6600',
+                ram: 'ram_ddr4_16gb',
+                storage: 'st_nvme4_1tb',
+                psu: 'psu_550w',
+                case: 'case_matx_mesh',
+                cooler: 'cool_tower_s',
+                monitor: 'mon_24_fhd180'
+            },
+            ddr5_creator: {
+                cpu: 'cpu_u5_245k',
+                mobo: 'mobo_b860_d5',
+                gpu: 'gpu_rtx4070s',
+                ram: 'ram_ddr5_32gb',
+                storage: 'st_nvme4_2tb',
+                psu: 'psu_750w',
+                case: 'case_atx_airflow',
+                cooler: 'cool_aio_240',
+                monitor: 'mon_27_qhd180'
+            },
+            ddr5_enthusiast: {
+                cpu: 'cpu_r7_7800x3d',
+                mobo: 'mobo_x670_d5',
+                gpu: 'gpu_rtx4080s',
+                ram: 'ram_ddr5_64gb',
+                storage: 'st_nvme4_4tb',
+                psu: 'psu_1000w',
+                case: 'case_atx_premium',
+                cooler: 'cool_aio_360',
+                monitor: 'mon_27_qhd180'
+            }
+        };
+
+        // State pilihan user & harga manual per opsi
+        const STORAGE_KEY = 'rakitpc_calculator_state_v2';
+
+        function getDefaultState() {
+            return {
+                selected: {
+                    cpu: 'cpu_none',
+                    mobo: 'mobo_none',
+                    gpu: 'gpu_none',
+                    ram: 'ram_none',
+                    storage: 'st_none',
+                    psu: 'psu_none',
+                    case: 'case_none',
+                    cooler: 'cool_stock',
+                    monitor: 'mon_none'
+                },
+                customPrices: {}, // { [optionId]: number }
+                customNames: {}   // { [compId]: string }
+            };
+        }
+
+        let appState = getDefaultState();
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                // Abaikan jika storage penuh atau diblokir
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    const def = getDefaultState();
+                    appState.selected = { ...def.selected, ...(parsed.selected || {}) };
+                    appState.customPrices = (parsed.customPrices && typeof parsed.customPrices === 'object')
+                        ? parsed.customPrices
+                        : {};
+                    appState.customNames = (parsed.customNames && typeof parsed.customNames === 'object')
+                        ? parsed.customNames
+                        : {};
+                }
+            } catch (err) {
+                appState = getDefaultState();
+            }
+        }
+
+        // Helper format Rupiah
+        const formatIDR = (num) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(Number.isFinite(num) ? num : 0);
+        };
+
+        // Aman memanggil lucide.createIcons() jika CDN sempat lambat/offline di VS Code
+        function refreshIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (err) {
+                // Abaikan error ikon agar UI tetap berjalan normal
+            }
+        }
+
+        // Helper cari object opsi
+        const getOption = (compId, optId) => {
+            const comp = COMPONENTS.find(c => c.id === compId);
+            return comp.options.find(o => o.id === optId) || comp.options[0];
+        };
+
+        // Ambil harga aktif (harga manual jika sudah diubah, jika tidak pakai harga default)
+        const getEffectivePrice = (opt) => {
+            if (!opt) return 0;
+            if (Object.prototype.hasOwnProperty.call(appState.customPrices, opt.id)) {
+                const val = Number(appState.customPrices[opt.id]);
+                return Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+            }
+            return opt.price || 0;
+        };
+
+        const isPriceCustomized = (opt) => {
+            if (!opt) return false;
+            if (!Object.prototype.hasOwnProperty.call(appState.customPrices, opt.id)) return false;
+            return Number(appState.customPrices[opt.id]) !== Number(opt.price || 0);
+        };
+
+        // Ambil nama komponen yang ditampilkan (mendukung input nama kustom)
+        const getDisplayName = (compId, opt) => {
+            if (opt && opt.isCustomOption) {
+                const custom = (appState.customNames[compId] || '').trim();
+                return custom || opt.name;
+            }
+            return opt ? opt.name.split(' — ')[0] : '';
+        };
+
+        // Render daftar dropdown komponen + input harga manual di sampingnya
+        function renderSelectors() {
+            const container = document.getElementById('components-list');
+            container.innerHTML = '';
+
+            COMPONENTS.forEach(comp => {
+                const currentOpt = getOption(comp.id, appState.selected[comp.id]);
+                const activePrice = getEffectivePrice(currentOpt);
+                const customized = isPriceCustomized(currentOpt);
+                const isCustomSelected = Boolean(currentOpt.isCustomOption);
+                const customNameVal = (appState.customNames[comp.id] || '').replace(/"/g, '&quot;');
+
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-2xl p-4 transition-all duration-200 hover:border-slate-700';
+
+                const optionsHTML = comp.options.map(opt => {
+                    const optPrice = getEffectivePrice(opt);
+                    const priceText = opt.id.endsWith('_none') ? '' : ` — ${formatIDR(optPrice)}`;
+                    return `<option value="${opt.id}" ${appState.selected[comp.id] === opt.id ? 'selected' : ''}>${opt.name}${priceText}</option>`;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                        <label for="select-${comp.id}" class="flex items-center gap-2.5 text-sm font-semibold text-white">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700/80 flex items-center justify-center text-cyan-400">
+                                <i data-lucide="${comp.icon}" class="w-4 h-4"></i>
+                            </span>
+                            ${comp.name}
+                        </label>
+                        <div class="flex items-center gap-2 text-xs flex-wrap">
+                            ${currentOpt.watt > 0 ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">${currentOpt.watt}W</span>` : ''}
+                            ${currentOpt.socket ? `<span class="px-2 py-0.5 rounded-md bg-violet-500/10 text-violet-300 border border-violet-500/20 font-medium">${currentOpt.socket}</span>` : ''}
+                            ${currentOpt.ddr ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-300 border border-sky-500/20 font-medium">${currentOpt.ddr}</span>` : ''}
+                            ${customized ? `<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">Manual</span>` : ''}
+                            <span id="badge-price-${comp.id}" class="font-bold ${activePrice > 0 ? 'text-cyan-400' : 'text-slate-500'}">
+                                ${formatIDR(activePrice)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <div class="flex-1 min-w-0">
+                            <select id="select-${comp.id}" data-comp="${comp.id}" class="select-custom w-full bg-slate-900/90 border border-slate-700/80 hover:border-slate-600 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-slate-100 outline-none transition cursor-pointer">
+                                ${optionsHTML}
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-1.5 sm:w-52 shrink-0">
+                            <div class="relative flex-1">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">Rp</span>
+                                <input
+                                    id="price-${comp.id}"
+                                    data-price-comp="${comp.id}"
+                                    type="number"
+                                    min="0"
+                                    step="5000"
+                                    value="${activePrice}"
+                                    placeholder="Isi harga"
+                                    aria-label="Harga manual ${comp.name}"
+                                    class="w-full bg-slate-900/90 border ${customized ? 'border-cyan-500/60' : 'border-slate-700/80'} hover:border-slate-600 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl pl-8 pr-2.5 py-2.5 text-sm font-semibold text-white outline-none transition"
+                                />
+                            </div>
+                            <button
+                                type="button"
+                                data-reset-item="${comp.id}"
+                                title="Kembalikan ke harga default item ini"
+                                class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-cyan-300 border border-slate-700/80 transition shrink-0"
+                            >
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${isCustomSelected ? `
+                    <div class="mt-2.5 animate-fade-in">
+                        <input
+                            id="custom-name-${comp.id}"
+                            data-custom-name-comp="${comp.id}"
+                            type="text"
+                            value="${customNameVal}"
+                            placeholder="Ketik nama ${comp.name} sendiri (contoh: Intel Core i5-13400F / RX 6700 XT)..."
+                            aria-label="Nama kustom ${comp.name}"
+                            class="w-full bg-slate-900/90 border border-cyan-500/50 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl px-3.5 py-2 text-sm text-cyan-100 placeholder-slate-500 outline-none transition"
+                        />
+                    </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+
+            // Re-init icons & bind events
+            refreshIcons();
+
+            document.querySelectorAll('select[data-comp]').forEach(sel => {
+                sel.addEventListener('change', (e) => {
+                    const compId = e.target.getAttribute('data-comp');
+                    appState.selected[compId] = e.target.value;
+                    saveStateToStorage();
+                    updateUI();
+                    renderSelectors();
+                });
+            });
+
+            document.querySelectorAll('input[data-custom-name-comp]').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const compId = e.target.getAttribute('data-custom-name-comp');
+                    appState.customNames[compId] = e.target.value;
+                    saveStateToStorage();
+                    updateUI();
+                });
+            });
+
+            document.querySelectorAll('input[data-price-comp]').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const compId = e.target.getAttribute('data-price-comp');
+                    const opt = getOption(compId, appState.selected[compId]);
+                    const rawVal = parseInt(e.target.value, 10);
+                    const cleanVal = Number.isNaN(rawVal) || rawVal < 0 ? 0 : rawVal;
+                    appState.customPrices[opt.id] = cleanVal;
+
+                    const badgeEl = document.getElementById(`badge-price-${compId}`);
+                    if (badgeEl) {
+                        badgeEl.textContent = formatIDR(cleanVal);
+                        badgeEl.className = `font-bold ${cleanVal > 0 ? 'text-cyan-400' : 'text-slate-500'}`;
+                    }
+
+                    saveStateToStorage();
+                    updateUI();
+                });
+            });
+
+            document.querySelectorAll('button[data-reset-item]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const compId = btn.getAttribute('data-reset-item');
+                    const opt = getOption(compId, appState.selected[compId]);
+                    if (Object.prototype.hasOwnProperty.call(appState.customPrices, opt.id)) {
+                        delete appState.customPrices[opt.id];
+                        saveStateToStorage();
+                        renderSelectors();
+                        updateUI();
+                        showToast(`Harga ${compId.toUpperCase()} dikembalikan ke default.`);
+                    }
+                });
+            });
+        }
+
+        // Deteksi Generasi DDR dominan/aktif dari CPU, Motherboard, dan RAM
+        function detectDDRGeneration(cpu, mobo, ram) {
+            const gens = [cpu.ddr, mobo.ddr, ram.ddr].filter(Boolean);
+            const uniqueGens = [...new Set(gens)];
+            if (uniqueGens.length === 0) return null;
+            if (uniqueGens.length > 1) return 'MIXED';
+            return uniqueGens[0];
+        }
+
+        // Update seluruh kalkulasi, kompatibilitas, dan ringkasan
+        function updateUI() {
+            let totalPrice = 0;
+            let totalWatt = 0;
+            let totalScore = 0;
+            let selectedCount = 0;
+            let customCount = 0;
+            const summaryItems = [];
+
+            const cpu = getOption('cpu', appState.selected.cpu);
+            const mobo = getOption('mobo', appState.selected.mobo);
+            const gpu = getOption('gpu', appState.selected.gpu);
+            const ram = getOption('ram', appState.selected.ram);
+            const psu = getOption('psu', appState.selected.psu);
+
+            COMPONENTS.forEach(comp => {
+                const opt = getOption(comp.id, appState.selected[comp.id]);
+                const itemPrice = getEffectivePrice(opt);
+                if (isPriceCustomized(opt)) customCount++;
+
+                totalPrice += itemPrice;
+                totalWatt += opt.watt;
+                totalScore += opt.score || 0;
+
+                const isChosen = (opt.id !== `${comp.id}_none`) && (itemPrice > 0 || opt.id === 'cool_stock' || opt.isCustomOption || Object.prototype.hasOwnProperty.call(appState.customPrices, opt.id));
+                if (isChosen) {
+                    selectedCount++;
+                    summaryItems.push({
+                        compName: comp.name,
+                        optName: getDisplayName(comp.id, opt),
+                        price: itemPrice,
+                        isCustom: isPriceCustomized(opt)
+                    });
+                }
+            });
+
+            // Cap score 100 (maks skor sekitar 165)
+            const normalizedScore = Math.min(100, Math.round((totalScore / 165) * 100));
+
+            // Update Total Harga
+            document.getElementById('total-price').textContent = formatIDR(totalPrice);
+            document.getElementById('header-total').textContent = formatIDR(totalPrice);
+            document.getElementById('build-score').innerHTML = `${normalizedScore}<span class="text-xs font-normal text-slate-400">/100</span>`;
+            document.getElementById('selected-count').textContent = `${selectedCount}/${COMPONENTS.length}`;
+            document.getElementById('custom-price-indicator').textContent = customCount > 0
+                ? `${customCount} harga diedit manual`
+                : '*harga dapat diedit manual';
+
+            // Deteksi Generasi DDR & Badge
+            const ddrGen = detectDDRGeneration(cpu, mobo, ram);
+            const ddrBadge = document.getElementById('ddr-gen-badge');
+            if (!ddrGen) {
+                ddrBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-slate-800 text-slate-400 border border-slate-700';
+                ddrBadge.textContent = 'Gen: -';
+            } else if (ddrGen === 'MIXED') {
+                ddrBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                ddrBadge.textContent = 'MIXED GEN';
+            } else if (ddrGen === 'DDR3') {
+                ddrBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-slate-700/80 text-slate-200 border border-slate-500/40';
+                ddrBadge.textContent = 'DDR3';
+            } else if (ddrGen === 'DDR4') {
+                ddrBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+                ddrBadge.textContent = 'DDR4';
+            } else {
+                ddrBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-violet-500/15 text-violet-300 border border-violet-500/30';
+                ddrBadge.textContent = 'DDR5';
+            }
+
+            // Update Tipe / Kelas Rakitan berdasarkan generasi & performa/harga
+            const badge = document.getElementById('build-tier-badge');
+            const desc = document.getElementById('build-tier-desc');
+
+            if (totalPrice === 0 || (cpu.id === 'cpu_none' && gpu.id === 'gpu_none')) {
+                badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
+                badge.innerHTML = `<i data-lucide="layers" class="w-3.5 h-3.5"></i> Entry / Belum Lengkap`;
+                desc.textContent = 'Silakan pilih komponen PC di sebelah kiri atau gunakan tombol Preset Cepat di atas untuk melihat estimasi performa dan total harga.';
+            } else if (ddrGen === 'DDR3') {
+                if (gpu.id === 'gpu_none' || ['gpu_gt730', 'gpu_gt1030'].includes(gpu.id) || totalPrice < 1800000) {
+                    badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-700/80 text-slate-200 border border-slate-500/40';
+                    badge.innerHTML = `<i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Entry • DDR3 Office`;
+                    desc.textContent = 'Rakitan DDR3 ekonomis untuk kebutuhan administrasi kantor, sekolah, kasir, browsing ringan, dan media/HTPC.';
+                } else {
+                    badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                    badge.innerHTML = `<i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> Entry/Mid • DDR3 Gaming`;
+                    desc.textContent = 'Rakitan DDR3 budget-friendly untuk game klasik/esports ringan dan 1080p low-medium dengan biaya terjangkau.';
+                }
+            } else if (ddrGen === 'DDR4') {
+                if (totalPrice < 8500000 || ['gpu_gtx1650', 'gpu_rx6600', 'gpu_none'].includes(gpu.id)) {
+                    badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+                    badge.innerHTML = `<i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> Mid-Range • DDR4 Gaming`;
+                    desc.textContent = 'Platform DDR4 matang dan hemat untuk gaming 1080p lancar, multitasking harian, serta tugas produktivitas menengah.';
+                } else {
+                    badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+                    badge.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> High-End • DDR4 Creator`;
+                    desc.textContent = 'Rakitan DDR4 bertenaga tinggi untuk gaming 1080p/1440p kompetitif maupun tinggi, editing video, dan content creation.';
+                }
+            } else if (ddrGen === 'DDR5') {
+                if (totalPrice < 22000000) {
+                    badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30';
+                    badge.innerHTML = `<i data-lucide="zap" class="w-3.5 h-3.5"></i> High-End • DDR5 Gaming`;
+                    desc.textContent = 'Platform modern DDR5 untuk gaming 1440p responsif, streaming, dan produktivitas cepat dengan jalur upgrade jangka panjang.';
+                } else {
+                    badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                    badge.innerHTML = `<i data-lucide="crown" class="w-3.5 h-3.5"></i> Enthusiast • DDR5 Workstation`;
+                    desc.textContent = 'Kelas antusias & workstation DDR5 untuk gaming 1440p/4K maksimal, rendering berat, 3D, dan workload kreator profesional.';
+                }
+            } else {
+                badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+                badge.innerHTML = `<i data-lucide="cpu" class="w-3.5 h-3.5"></i> Kustom / Multi-Gen`;
+                desc.textContent = 'Konfigurasi rakitan kustom berdasarkan komponen terpilih.';
+            }
+
+            // Update Daya (Watt) & Rekomendasi PSU
+            const wattUsedEl = document.getElementById('watt-used');
+            const wattPsuEl = document.getElementById('watt-psu');
+            const wattBar = document.getElementById('watt-bar');
+            const wattNote = document.getElementById('watt-note');
+
+            const psuCap = psu.psuCap || 0;
+            const recommendedPsu = totalWatt > 0 ? Math.ceil((totalWatt * 1.35) / 50) * 50 : 0;
+            wattUsedEl.textContent = `${totalWatt}W`;
+            wattPsuEl.textContent = psuCap > 0 ? `${psuCap}W PSU` : '0W PSU';
+
+            if (psuCap > 0) {
+                const ratio = Math.min(100, Math.round((totalWatt / psuCap) * 100));
+                wattBar.style.width = `${ratio}%`;
+                if (totalWatt > psuCap) {
+                    wattBar.className = 'h-full bg-rose-500 transition-all duration-300 rounded-full';
+                    wattNote.className = 'text-[11px] text-rose-400 mt-2 font-medium';
+                    wattNote.textContent = `Daya PSU kurang ${totalWatt - psuCap}W! Rekomendasi minimal ~${recommendedPsu}W.`;
+                } else if (ratio > 78) {
+                    wattBar.className = 'h-full bg-amber-500 transition-all duration-300 rounded-full';
+                    wattNote.className = 'text-[11px] text-amber-400 mt-2';
+                    wattNote.textContent = `Beban PSU tinggi (${ratio}%). Rekomendasi aman ~${recommendedPsu}W.`;
+                } else {
+                    wattBar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
+                    wattNote.className = 'text-[11px] text-emerald-400 mt-2';
+                    wattNote.textContent = `Daya aman! Headroom ${psuCap - totalWatt}W (${100 - ratio}%). Rekomendasi min. ~${recommendedPsu}W.`;
+                }
+            } else {
+                wattBar.style.width = totalWatt > 0 ? '35%' : '0%';
+                wattBar.className = 'h-full bg-slate-600 transition-all duration-300 rounded-full';
+                wattNote.className = 'text-[11px] text-slate-400 mt-2';
+                wattNote.textContent = totalWatt > 0 ? `Rekomendasi daya PSU minimal: ~${recommendedPsu}W.` : 'Pilih PSU untuk membandingkan kecukupan daya.';
+            }
+
+            // Update Compatibility Alerts (Soket CPU-Mobo, Tipe RAM-Mobo, Daya PSU)
+            const compatBox = document.getElementById('compatibility-box');
+            const alerts = [];
+
+            if (cpu.socket && mobo.socket) {
+                if (cpu.socket !== mobo.socket) {
+                    alerts.push({
+                        type: 'error',
+                        text: `Soket tidak cocok! CPU (${cpu.socket}) tidak kompatibel dengan Motherboard (${mobo.socket}).`
+                    });
+                } else {
+                    alerts.push({
+                        type: 'ok',
+                        text: `Kompatibel: Soket CPU & Motherboard cocok (${cpu.socket}).`
+                    });
+                }
+            }
+
+            if (ram.ddr && mobo.ddr) {
+                if (ram.ddr !== mobo.ddr) {
+                    alerts.push({
+                        type: 'error',
+                        text: `Tipe RAM tidak cocok! Memori ${ram.ddr} tidak bisa masuk ke slot Motherboard ${mobo.ddr}.`
+                    });
+                } else {
+                    alerts.push({
+                        type: 'ok',
+                        text: `Kompatibel: Tipe memori ${ram.ddr} sesuai dengan Motherboard.`
+                    });
+                }
+            } else if (ram.ddr && cpu.ddr && ram.ddr !== cpu.ddr) {
+                alerts.push({
+                    type: 'warn',
+                    text: `Perhatian: RAM ${ram.ddr} berbeda generasi dengan CPU ${cpu.ddr}.`
+                });
+            }
+
+            if (cpu.id !== 'cpu_none' && !cpu.hasIGPU && gpu.id === 'gpu_none') {
+                alerts.push({
+                    type: 'warn',
+                    text: `${cpu.name.split(' — ')[0]} tidak memiliki iGPU. Wajib memilih GPU/VGA agar ada tampilan.`
+                });
+            }
+
+            if (psuCap > 0 && totalWatt > psuCap) {
+                alerts.push({
+                    type: 'error',
+                    text: `Daya PSU (${psuCap}W) kurang dari estimasi TDP/daya sistem (${totalWatt}W). Disarankan minimal ~${recommendedPsu}W.`
+                });
+            }
+
+            compatBox.innerHTML = alerts.map(a => {
+                if (a.type === 'error') {
+                    return `<div class="flex items-start gap-2 text-xs p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 animate-fade-in">
+                        <i data-lucide="alert-octagon" class="w-4 h-4 shrink-0 mt-0.5 text-rose-400"></i>
+                        <span>${a.text}</span>
+                    </div>`;
+                } else if (a.type === 'warn') {
+                    return `<div class="flex items-start gap-2 text-xs p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 animate-fade-in">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-400"></i>
+                        <span>${a.text}</span>
+                    </div>`;
+                }
+                return `<div class="flex items-start gap-2 text-xs p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 animate-fade-in">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5 text-emerald-400"></i>
+                    <span>${a.text}</span>
+                </div>`;
+            }).join('');
+
+            // Update Summary List
+            const summaryList = document.getElementById('summary-list');
+            if (summaryItems.length === 0) {
+                summaryList.innerHTML = '<li class="text-slate-500 italic py-2 text-center">Belum ada komponen dipilih</li>';
+            } else {
+                summaryList.innerHTML = summaryItems.map(item => `
+                    <li class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/60 last:border-0">
+                        <div class="truncate">
+                            <span class="text-slate-400 text-[11px]">${item.compName}:</span>
+                            <span class="text-slate-200 font-medium block truncate">${item.optName}</span>
+                        </div>
+                        <span class="text-cyan-400 font-semibold shrink-0">
+                            ${formatIDR(item.price)}${item.isCustom ? ' *' : ''}
+                        </span>
+                    </li>
+                `).join('');
+            }
+
+            refreshIcons();
+        }
+
+        // Toast Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // Salin teks ke clipboard dengan dukungan Clipboard API + fallback execCommand
+        function writeTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
+                return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopyText(text));
+            }
+            return Promise.resolve(fallbackCopyText(text));
+        }
+
+        function fallbackCopyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (err) {
+                copied = false;
+            }
+            document.body.removeChild(textarea);
+            return copied;
+        }
+
+        // Copy to Clipboard
+        function copyBuild() {
+            let total = 0;
+            let totalWatt = 0;
+            const lines = ['🖥️ *DAFTAR RAKITAN PC — RakitPC.id*', '--------------------------------'];
+
+            COMPONENTS.forEach(comp => {
+                const opt = getOption(comp.id, appState.selected[comp.id]);
+                const itemPrice = getEffectivePrice(opt);
+                const isChosen = (opt.id !== `${comp.id}_none`) && (itemPrice > 0 || opt.id === 'cool_stock' || opt.isCustomOption || Object.prototype.hasOwnProperty.call(appState.customPrices, opt.id));
+                if (isChosen) {
+                    total += itemPrice;
+                    totalWatt += opt.watt;
+                    const tag = isPriceCustomized(opt) ? ' [Manual]' : '';
+                    lines.push(`• ${comp.name}: ${getDisplayName(comp.id, opt)} (${formatIDR(itemPrice)}${tag})`);
+                }
+            });
+
+            if (total === 0 && lines.length <= 2) {
+                showToast('Pilih minimal 1 komponen dulu!');
+                return;
+            }
+
+            const tier = document.getElementById('build-tier-badge').innerText.trim();
+            lines.push('--------------------------------');
+            lines.push(`⚡ Estimasi Daya: ${totalWatt}W`);
+            lines.push(`🏷️ Kelas Rakitan: ${tier}`);
+            lines.push(`💰 Total Estimasi: ${formatIDR(total)}`);
+
+            const text = lines.join('\n');
+            writeTextToClipboard(text).then((ok) => {
+                showToast(ok ? 'Daftar rakitan berhasil disalin!' : 'Gagal menyalin teks.');
+            });
+        }
+
+        // Reset Harga Default
+        function resetPricesToDefault() {
+            appState.customPrices = {};
+            saveStateToStorage();
+            renderSelectors();
+            updateUI();
+            showToast('Semua harga dikembalikan ke default.');
+        }
+
+        // Kosongkan Harga (set ke 0 untuk semua opsi)
+        function clearAllPrices() {
+            const zeroPrices = {};
+            COMPONENTS.forEach(comp => {
+                comp.options.forEach(opt => {
+                    zeroPrices[opt.id] = 0;
+                });
+            });
+            appState.customPrices = zeroPrices;
+            saveStateToStorage();
+            renderSelectors();
+            updateUI();
+            showToast('Semua harga dikosongkan (Rp 0). Siap diisi manual.');
+        }
+
+        // Reset Function
+        function resetAll() {
+            appState = getDefaultState();
+            saveStateToStorage();
+            renderSelectors();
+            updateUI();
+            showToast('Semua pilihan & harga di-reset.');
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-preset');
+                if (PRESETS[key]) {
+                    appState.selected = { ...PRESETS[key] };
+                    saveStateToStorage();
+                    renderSelectors();
+                    updateUI();
+                    showToast(`Preset "${btn.innerText.trim()}" diterapkan!`);
+                }
+            });
+        });
+
+        document.getElementById('btn-copy').addEventListener('click', copyBuild);
+        document.getElementById('btn-reset').addEventListener('click', resetAll);
+        document.getElementById('btn-reset-top').addEventListener('click', resetAll);
+        document.getElementById('btn-reset-prices').addEventListener('click', resetPricesToDefault);
+        document.getElementById('btn-clear-prices').addEventListener('click', clearAllPrices);
+
+        // Initial Load
+        try {
+            loadStateFromStorage();
+            renderSelectors();
+            updateUI();
+        } catch (err) {
+            console.error('Gagal menginisialisasi Kalkulator Rakitan PC:', err);
+        }
+    </script>
+</body>
+</html>
